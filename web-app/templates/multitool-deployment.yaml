@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "web-app.fullname" . }}-multitool
+  labels:
+    {{- include "web-app.labels" . | nindent 4 }}
+    component: multitool
+spec:
+  replicas: {{ .Values.multitool.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "web-app.selectorLabels" . | nindent 6 }}
+      component: multitool
+  template:
+    metadata:
+      labels:
+        {{- include "web-app.selectorLabels" . | nindent 8 }}
+        component: multitool
+    spec:
+      containers:
+        - name: multitool
+          image: "{{ .Values.multitool.image.repository }}:{{ .Values.multitool.image.tag }}"
+          imagePullPolicy: {{ .Values.multitool.image.pullPolicy }}
+          ports:
+            - name: network
+              containerPort: {{ .Values.multitool.service.port }}
+              protocol: TCP
+          env:
+            - name: HTTP_PORT
+              value: "{{ .Values.multitool.service.port }}"
